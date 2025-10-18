@@ -1,0 +1,4 @@
+Subject: Turn your KPIs into a one-bit scale decision (20-min demo)
+Hi {{Name}},
+Hardest part is knowing when to scale vs hold. We map your KPIs into one bit (1=SCALE, 0=HOLD) with Prometheus, Grafana, and Alertmanager out of the box. In 20 minutes we plug your KPI improvement percent and payback months and watch the signal change in real time. Would either of these times work? {{two options}}
+– Justin

@@ -1,9 +1,9 @@
 { "title":"Autogenerative Biz Dashboard","timezone":"browser",
   "panels":[
-    {"type":"stat","title":"Decision (1=SCALE,0=HOLD)","targets":[{"expr":"autogen_biz_scale_ready{job=\"biz_exporter\",instance=\"127.0.0.1:9199\"}"}],"gridPos":{"h":6,"w":8,"x":0,"y":0}},
-    {"type":"stat","title":"KPI Improvement (%)","targets":[{"expr":"autogen_biz_kpi_improvement_pct{job=\"biz_exporter\",instance=\"127.0.0.1:9199\"}"}],"gridPos":{"h":6,"w":8,"x":8,"y":0}},
+    {"type":"stat","title":"Decision 1 or 0","targets":[{"expr":"autogen_biz_scale_ready{job=\"biz_exporter\",instance=\"127.0.0.1:9199\"}"}],"gridPos":{"h":6,"w":8,"x":0,"y":0}},
+    {"type":"stat","title":"KPI Improvement percent","targets":[{"expr":"autogen_biz_kpi_improvement_pct{job=\"biz_exporter\",instance=\"127.0.0.1:9199\"}"}],"gridPos":{"h":6,"w":8,"x":8,"y":0}},
     {"type":"stat","title":"Payback Months","targets":[{"expr":"autogen_biz_payback_months{job=\"biz_exporter\",instance=\"127.0.0.1:9199\"}"}],"gridPos":{"h":6,"w":8,"x":16,"y":0}},
     {"type":"timeseries","title":"Decision over time","targets":[{"expr":"autogen_biz_scale_ready{job=\"biz_exporter\",instance=\"127.0.0.1:9199\"}"}],"gridPos":{"h":9,"w":12,"x":0,"y":6}},
-    {"type":"timeseries","title":"KPI & Payback","targets":[{"expr":"autogen_biz_kpi_improvement_pct{job=\"biz_exporter\",instance=\"127.0.0.1:9199\"}"},{"expr":"autogen_biz_payback_months{job=\"biz_exporter\",instance=\"127.0.0.1:9199\"}"}],"gridPos":{"h":9,"w":12,"x":12,"y":6}}
+    {"type":"timeseries","title":"KPI and Payback","targets":[{"expr":"autogen_biz_kpi_improvement_pct{job=\"biz_exporter\",instance=\"127.0.0.1:9199\"}"},{"expr":"autogen_biz_payback_months{job=\"biz_exporter\",instance=\"127.0.0.1:9199\"}"}],"gridPos":{"h":9,"w":12,"x":12,"y":6}}
   ],
   "schemaVersion":38,"version":1 }
