@@ -1,0 +1,10 @@
+groups:
+- name: biz.alerts
+  rules:
+  - alert: BizDecisionHold
+    expr: biz:scale_ready == 0
+    for: 2m
+    labels: {severity: page}
+    annotations:
+      summary: "Decision HOLD >2m"
+      description: "Check KPI/payback; instance={{ $labels.instance }}"

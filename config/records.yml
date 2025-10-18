@@ -1,0 +1,9 @@
+groups:
+- name: biz.records
+  rules:
+  - record: biz:scale_ready
+    expr: autogen_biz_scale_ready{job="biz_exporter",instance="127.0.0.1:9199"}
+  - record: biz:payback_months
+    expr: autogen_biz_payback_months{job="biz_exporter",instance="127.0.0.1:9199"}
+  - record: biz:kpi_improvement_pct
+    expr: autogen_biz_kpi_improvement_pct{job="biz_exporter",instance="127.0.0.1:9199"}
