@@ -1,17 +1,20 @@
 version: '3.8'
-
 services:
-  biz_exporter:
-    build: ./docker
-    container_name: autogen_biz_exporter
-    ports:
-      - "9199:9199"
-    restart: always
-
   prometheus:
-    image: prom/prometheus
-    container_name: autogen_prometheus
+    image: prom/prometheus:latest
+    container_name: autogen_prometheus_9090
     ports:
-      - "9091:9090"
+      - "9090:9090"
     volumes:
-      - ./config/prom.yml:/etc/prometheus/prometheus.yml
+      - ./config/prom.yml:/etc/prometheus/prometheus.yml:ro
+      - ./config/records.yml:/etc/prometheus/records.yml:ro
+      - ./config/alerts.yml:/etc/prometheus/alerts.yml:ro
+    restart: unless-stopped
+
+  # 可選：Grafana（若要用，取消註解，初始帳密 admin/admin）
+  # grafana:
+  #   image: grafana/grafana-oss:latest
+  #   container_name: autogen_grafana
+  #   ports:
+  #     - "3000:3000"
+  #   restart: unless-stopped

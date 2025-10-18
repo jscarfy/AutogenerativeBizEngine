@@ -10,8 +10,7 @@ apply_and_restart() {
 
 case "${1:-}" in
   strict)
-    plutil -replace EnvironmentVariables -json '{
-      "BIZ_PORT":"9199","BIZ_POC_COUNT":"2","BIZ_AVG_MRR_PER_POC":"6000",
+    plutil -replace EnvironmentVariables -json '        "BIZ_PORT":"9199","BIZ_POC_COUNT":"2","BIZ_AVG_MRR_PER_POC":"6000",
       "BIZ_NEW_MRR_ESTIMATE":"9000","BIZ_CAPEX_THIS_MONTH":"4000","BIZ_OPEX_THIS_MONTH":"250",
       "BIZ_KPI_IMPROVEMENT_PCT":"22","BIZ_MIN_KPI_IMPROVEMENT_PCT":"20","BIZ_MAX_PAYBACK_MONTHS":"2"
     }' "$PL"

@@ -6,5 +6,5 @@ groups:
     for: 2m
     labels: {severity: page}
     annotations:
-      summary: "Decision HOLD over 2 minutes"
-      description: "Check KPI slash payback; instance={{ $labels.instance }}"
+      summary: "Decision HOLD >2m"
+      description: "Check KPI/payback; instance={{ $labels.instance }}"
