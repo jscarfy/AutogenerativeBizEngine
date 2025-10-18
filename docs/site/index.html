@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Autogenerative Biz Engine</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;margin:0;color:#111;background:#fff}
+.hero{padding:64px 20px;text-align:center;background:#0f172a;color:#fff}
+h1{font-size:40px;margin:0 0 10px}
+.tag{opacity:.85}
+.container{max-width:1000px;margin:0 auto;padding:32px 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{border:1px solid #e5e7eb;border-radius:12px;padding:20px}
+.cta{display:inline-block;margin-top:16px;padding:12px 18px;border-radius:10px;background:#2563eb;color:#fff;text-decoration:none}
+pre{background:#0b1220;color:#e2e8f0;padding:16px;border-radius:10px;overflow:auto}
+footer{padding:24px;text-align:center;color:#6b7280}
+</style>
+</head>
+<body>
+  <section class="hero">
+    <h1>Autogenerative Biz Engine</h1>
+    <div class="tag">AI-driven KPI decision system: HOLD or SCALE—automatically.</div>
+    <a class="cta" href="#pricing">Pricing</a>
+  </section>
+
+  <section class="container">
+    <h2>Why</h2>
+    <p>Startups waste runway guessing when to scale. We turn your KPIs into an automatic decision engine, exportable as Prometheus metrics and a clean dashboard.</p>
+
+    <div class="grid">
+      <div class="card"><h3>Real-time</h3><p>Exporter emits <code>autogen_biz_*</code> metrics; Prometheus &amp; Grafana render instantly.</p></div>
+      <div class="card"><h3>Actionable</h3><p>Single-bit decision: <b>1=SCALE, 0=HOLD</b> with KPI% and Payback months.</p></div>
+      <div class="card"><h3>Integrable</h3><p>Works on laptop or on-prem. API/white-label ready.</p></div>
+    </div>
+
+    <h2>CLI demo</h2>
+    <pre>$ bizctl strict  # or: bizctl loose
+$ bizstatus
+SCALE | KPI=18% | Payback=0.333 mo | job=biz_exporter (127.0.0.1:9199)</pre>
+
+    <h2 id="pricing">Pricing</h2>
+    <div class="grid">
+      <div class="card"><h3>Starter</h3><p>$99/mo</p><p>Single team, local deploy, Prometheus/Grafana pack.</p></div>
+      <div class="card"><h3>Pro</h3><p>$299/mo</p><p>Portfolio view, Alertmanager, connectors.</p></div>
+      <div class="card"><h3>Enterprise</h3><p>from $3,000 license</p><p>On-prem + SSO + white-label.</p></div>
+    </div>
+  </section>
+  <footer>© 2025 Pu Justin Scarfy Yang</footer>
+</body>
+</html>

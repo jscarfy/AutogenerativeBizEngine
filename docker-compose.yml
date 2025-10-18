@@ -1,4 +1,5 @@
 version: '3.8'
+
 services:
   prometheus:
     image: prom/prometheus:latest
@@ -11,10 +12,26 @@ services:
       - ./config/alerts.yml:/etc/prometheus/alerts.yml:ro
     restart: unless-stopped
 
-  # 可選：Grafana（若要用，取消註解，初始帳密 admin/admin）
-  # grafana:
-  #   image: grafana/grafana-oss:latest
-  #   container_name: autogen_grafana
-  #   ports:
-  #     - "3000:3000"
-  #   restart: unless-stopped
+  alertmanager:
+    image: prom/alertmanager:latest
+    container_name: autogen_alertmanager
+    ports:
+      - "9093:9093"
+    env_file:
+      - .env
+    volumes:
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana-oss:latest
+    container_name: autogen_grafana
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    volumes:
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    restart: unless-stopped

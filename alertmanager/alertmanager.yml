@@ -1,0 +1,29 @@
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: 'default'
+  group_by: ['alertname']
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 2h
+
+receivers:
+  - name: 'default'
+    slack_configs:
+      - send_resolved: true
+        api_url: ${SLACK_WEBHOOK_URL}
+        channel: '#alerts'
+        title: '{{ .CommonAnnotations.summary }}'
+        text: >
+          *Alert:* {{ .GroupLabels.alertname }}
+          *Status:* {{ .Status }}
+          *Details:* {{ range .Alerts }}{{ .Annotations.description }}{{ end }}
+    email_configs:
+      - send_resolved: true
+        to: ${SMTP_USER}
+        from: ${SMTP_FROM}
+        smarthost: ${SMTP_HOST}:${SMTP_PORT}
+        auth_username: ${SMTP_USER}
+        auth_identity: ${SMTP_USER}
+        auth_password: ${SMTP_PASS}
