@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-# 你的本機 LaunchAgent Prometheus 在 9091；docker-compose 版在 9090
 PORT="${PORT:-9091}"
-inst='127.0.0.1:9199'
-job='biz_exporter'
-q() { curl -fsS -G "http://127.0.0.1:${PORT}/api/v1/query" --data-urlencode "query=$1" | jq -r '.data.result[]?.value[1]'; }
+inst='127.0.0.1:9199'; job='biz_exporter'
+q(){ curl -fsS -G "http://127.0.0.1:${PORT}/api/v1/query" --data-urlencode "query=$1" | jq -r '.data.result[]?.value[1]'; }
 ready=$(q "autogen_biz_scale_ready{job=\"${job}\",instance=\"${inst}\"}")
 pay=$(q "autogen_biz_payback_months{job=\"${job}\",instance=\"${inst}\"}")
 kpi=$(q "autogen_biz_kpi_improvement_pct{job=\"${job}\",instance=\"${inst}\"}")

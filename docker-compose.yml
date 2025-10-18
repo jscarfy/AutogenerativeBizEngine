@@ -1,35 +1,27 @@
 version: '3.8'
-
 services:
   prometheus:
     image: prom/prometheus:latest
     container_name: autogen_prometheus_9090
-    ports:
-      - "9090:9090"
+    ports: ["9090:9090"]
     volumes:
       - ./config/prom.yml:/etc/prometheus/prometheus.yml:ro
       - ./config/records.yml:/etc/prometheus/records.yml:ro
       - ./config/alerts.yml:/etc/prometheus/alerts.yml:ro
     restart: unless-stopped
-
   alertmanager:
     image: prom/alertmanager:latest
     container_name: autogen_alertmanager
-    ports:
-      - "9093:9093"
-    env_file:
-      - .env
+    ports: ["9093:9093"]
+    env_file: [ .env ]
     volumes:
       - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
     restart: unless-stopped
-
   grafana:
     image: grafana/grafana-oss:latest
     container_name: autogen_grafana
-    ports:
-      - "3000:3000"
-    env_file:
-      - .env
+    ports: ["3000:3000"]
+    env_file: [ .env ]
     volumes:
       - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
       - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
