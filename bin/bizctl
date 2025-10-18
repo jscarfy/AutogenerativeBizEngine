@@ -1,18 +1,40 @@
 #!/usr/bin/env bash
 set -euo pipefail
 PL="$HOME/Library/LaunchAgents/com.scarfy.biz_exporter.plist"
-apply_and_restart(){ launchctl unload "$PL" 2>/dev/null || true; launchctl load "$PL"; launchctl kickstart -k "gui/$(id -u)/com.scarfy.biz_exporter"; }
+
+apply_and_restart() {
+  launchctl unload "$PL" 2>/dev/null || true
+  launchctl load  "$PL"
+  launchctl kickstart -k "gui/$(id -u)/com.scarfy.biz_exporter"
+}
+
 case "${1:-}" in
   strict)
-    plutil -replace EnvironmentVariables -json '{"BIZ_PORT":"9199","BIZ_POC_COUNT":"2","BIZ_AVG_MRR_PER_POC":"6000","BIZ_NEW_MRR_ESTIMATE":"9000","BIZ_CAPEX_THIS_MONTH":"4000","BIZ_OPEX_THIS_MONTH":"250","BIZ_KPI_IMPROVEMENT_PCT":"22","BIZ_MIN_KPI_IMPROVEMENT_PCT":"20","BIZ_MAX_PAYBACK_MONTHS":"2"}' "$PL"
-    apply_and_restart; echo "Switched to STRICT";;
+    plutil -replace EnvironmentVariables -json '{
+      "BIZ_PORT":"9199","BIZ_POC_COUNT":"2","BIZ_AVG_MRR_PER_POC":"6000",
+      "BIZ_NEW_MRR_ESTIMATE":"9000","BIZ_CAPEX_THIS_MONTH":"4000","BIZ_OPEX_THIS_MONTH":"250",
+      "BIZ_KPI_IMPROVEMENT_PCT":"22","BIZ_MIN_KPI_IMPROVEMENT_PCT":"20","BIZ_MAX_PAYBACK_MONTHS":"2"
+    }' "$PL"
+    apply_and_restart
+    echo "Switched to STRICT";;
   loose)
-    plutil -replace EnvironmentVariables -json '{"BIZ_PORT":"9199","BIZ_POC_COUNT":"2","BIZ_AVG_MRR_PER_POC":"6000","BIZ_NEW_MRR_ESTIMATE":"9000","BIZ_CAPEX_THIS_MONTH":"4000","BIZ_OPEX_THIS_MONTH":"250","BIZ_KPI_IMPROVEMENT_PCT":"18","BIZ_MIN_KPI_IMPROVEMENT_PCT":"15","BIZ_MAX_PAYBACK_MONTHS":"3"}' "$PL"
-    apply_and_restart; echo "Switched to LOOSE";;
+    plutil -replace EnvironmentVariables -json '{
+      "BIZ_PORT":"9199","BIZ_POC_COUNT":"2","BIZ_AVG_MRR_PER_POC":"6000",
+      "BIZ_NEW_MRR_ESTIMATE":"9000","BIZ_CAPEX_THIS_MONTH":"4000","BIZ_OPEX_THIS_MONTH":"250",
+      "BIZ_KPI_IMPROVEMENT_PCT":"18","BIZ_MIN_KPI_IMPROVEMENT_PCT":"15","BIZ_MAX_PAYBACK_MONTHS":"3"
+    }' "$PL"
+    apply_and_restart
+    echo "Switched to LOOSE";;
   status)
-    echo "== LaunchAgent env =="; launchctl print "gui/$(id -u)/com.scarfy.biz_exporter" | awk '/EnvironmentVariables/{f=1;next}/^$/{f=0}f'; echo
-    echo "== /biz =="; curl -fsS 127.0.0.1:9199/biz | jq '{decision, derived:{payback_months:.derived.payback_months}, inputs:{kpi_improvement_pct:.inputs.kpi_improvement_pct, thresholds:.inputs.thresholds}}'; echo
-    echo "== metrics =="; curl -fsS 127.0.0.1:9199/metrics | egrep 'autogen_biz_(scale_ready|payback_months|kpi_improvement_pct)' || true;;
+    echo "== LaunchAgent env =="
+    launchctl print "gui/$(id -u)/com.scarfy.biz_exporter" | awk '/EnvironmentVariables/{f=1;next}/^$/{f=0}f'
+    echo
+    echo "== /biz =="
+    curl -fsS 127.0.0.1:9199/biz | jq '{decision, derived: {payback_months: .derived.payback_months}, inputs: {kpi_improvement_pct: .inputs.kpi_improvement_pct, thresholds: .inputs.thresholds}}'
+    echo
+    echo "== metrics =="
+    curl -fsS 127.0.0.1:9199/metrics | egrep 'autogen_biz_(scale_ready|payback_months|kpi_improvement_pct)' || true
+    ;;
   *)
     echo "Usage: bizctl {strict|loose|status}"; exit 2;;
 esac

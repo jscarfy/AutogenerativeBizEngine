@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+read -r -p "這會停止 docker 服務並刪除 ${HOME}/AutogenerativeBizEngine，確定？(y/N) " ans
+if [[ "${ans}" != "y" && "${ans}" != "Y" ]]; then echo "取消"; exit 0; fi
+cd "${HOME}/AutogenerativeBizEngine" 2>/dev/null || exit 0
+docker compose down -v 2>/dev/null || true
+cd "${HOME}"
+rm -rf "${HOME}/AutogenerativeBizEngine"
+echo "🧹 已清理"

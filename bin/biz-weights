@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# 用法：
+#   biz-weights "retention=0.4:18" "arpu=0.3:12" "activation=0.3:25"
+# 權重必加總=1；每項格式 weight:percent
+set -euo pipefail
+PL="${HOME}/Library/LaunchAgents/com.scarfy.biz_exporter.plist"
+sum=0; total=0
+for arg in "$@"; do
+  pair="${arg#*=}"         # 取 "0.4:18"
+  w="${pair%:*}"           # 0.4
+  p="${pair#*:}"           # 18
+  python3 - <<PY | read part
+w = float("$w"); p = float("$p"); print(w*p)
+PY
+  part="$part"
+  python3 - <<PY | read sum
+a=$sum; b=$w; print(a+b)
+PY
+  sum="$sum"
+  python3 - <<PY | read total
+a=$total; b=$part; print(a+b)
+PY
+  total="$total"
+done
+
+# 四捨五入到一位小數
+python3 - <<PY | read KPI
+x = float("$total"); print(round(x, 1))
+PY
+KPI="$KPI"
+
+# 保持其他門檻不變，僅覆寫 KPI 值
+# 讀出舊門檻（失敗就用預設）
+cur_min=20; cur_max=2
+thr_json=$(curl -fsS 127.0.0.1:9199/biz 2>/dev/null | jq -r '.inputs.thresholds|.min_kpi_improvement_pct, .max_payback_months' 2>/dev/null || true)
+if [ -n "${thr_json:-}" ]; then
+  read -r cur_min cur_max <<EOF
+$thr_json
+EOF
+fi
+
+plutil -replace EnvironmentVariables -json "{
+  \"BIZ_PORT\":\"9199\",
+  \"BIZ_POC_COUNT\":\"2\",
+  \"BIZ_AVG_MRR_PER_POC\":\"6000\",
+  \"BIZ_NEW_MRR_ESTIMATE\":\"9000\",
+  \"BIZ_CAPEX_THIS_MONTH\":\"4000\",
+  \"BIZ_OPEX_THIS_MONTH\":\"250\",
+  \"BIZ_KPI_IMPROVEMENT_PCT\":\"${KPI}\",
+  \"BIZ_MIN_KPI_IMPROVEMENT_PCT\":\"${cur_min}\",
+  \"BIZ_MAX_PAYBACK_MONTHS\":\"${cur_max}\"
+}" "$PL"
+
+launchctl unload "$PL" 2>/dev/null || true
+launchctl load  "$PL"
+launchctl kickstart -k "gui/$(id -u)/com.scarfy.biz_exporter"
+
+echo "✅ 加權後 KPI = ${KPI}% （MIN=${cur_min}%，MAX_PAYBACK=${cur_max}）"

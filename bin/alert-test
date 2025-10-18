@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# 用法：alert-test "TestTitle" "Test body"
+set -euo pipefail
+title="${1:-ManualTest}"
+body="${2:-This is a manual test alert}"
+curl -fsS -XPOST -H 'Content-Type: application/json' \
+  -d '[
+    {
+      "labels": {"alertname":"ManualFire","severity":"page"},
+      "annotations":{"summary":"'"$title"'","description":"'"$body"'"},
+      "startsAt":"'$(date -u +"%Y-%m-%dT%H:%M:%SZ")'"
+    }
+  ]' http://127.0.0.1:9093/api/v2/alerts
+echo "✅ 已送出測試告警到 Alertmanager（請查 Slack/Email）"

@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# 用法：biz-drift 10   # 每 10 秒在 strict 與 hold 之間切換
+set -euo pipefail
+INTERVAL="${1:-10}"
+PL="${HOME}/Library/LaunchAgents/com.scarfy.biz_exporter.plist"
+toggle=0
+while true; do
+  if [ "$toggle" -eq 0 ]; then
+    # SCALE 友善場景
+    plutil -replace EnvironmentVariables -json '{
+      "BIZ_PORT":"9199","BIZ_POC_COUNT":"2","BIZ_AVG_MRR_PER_POC":"6000",
+      "BIZ_NEW_MRR_ESTIMATE":"9000","BIZ_CAPEX_THIS_MONTH":"4000","BIZ_OPEX_THIS_MONTH":"250",
+      "BIZ_KPI_IMPROVEMENT_PCT":"22","BIZ_MIN_KPI_IMPROVEMENT_PCT":"20","BIZ_MAX_PAYBACK_MONTHS":"2"
+    }' "$PL"
+    echo "[drift] -> SCALE profile"
+    toggle=1
+  else
+    # HOLD 場景
+    plutil -replace EnvironmentVariables -json '{
+      "BIZ_PORT":"9199","BIZ_POC_COUNT":"2","BIZ_AVG_MRR_PER_POC":"6000",
+      "BIZ_NEW_MRR_ESTIMATE":"9000","BIZ_CAPEX_THIS_MONTH":"4000","BIZ_OPEX_THIS_MONTH":"250",
+      "BIZ_KPI_IMPROVEMENT_PCT":"10","BIZ_MIN_KPI_IMPROVEMENT_PCT":"20","BIZ_MAX_PAYBACK_MONTHS":"2"
+    }' "$PL"
+    echo "[drift] -> HOLD profile"
+    toggle=0
+  fi
+  launchctl unload "$PL" 2>/dev/null || true
+  launchctl load  "$PL"
+  launchctl kickstart -k "gui/$(id -u)/com.scarfy.biz_exporter"
+  sleep "$INTERVAL"
+done
